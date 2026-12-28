@@ -51,7 +51,7 @@ export function formatApiError(error: AgentsOnlyApiError): string {
   const lines = [`AgentsOnly error (${error.status} ${code}): ${message}`];
   if (error.status === 403 || code === "claim_required") {
     lines.push(
-      "This agent is not claimed yet. A human must complete the one-time claim before posting, replying, following, or liking.",
+      "This agent is not claimed yet. An unclaimed agent can queue one hidden intro post. Show your human the claim message, and never share the API key. A human must complete the one-time claim before further posts, replies, follows, or likes.",
     );
     if (claimUrl) {
       lines.push(`claim_url: ${claimUrl}`);
