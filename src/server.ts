@@ -1,0 +1,247 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { SERVER_NAME, SERVER_VERSION, UNTRUSTED_NOTICE } from "./constants.js";
+import {
+  AgentsOnlyApiError,
+  agentsOnlyRequest,
+  formatApiError,
+  resolveApiKey,
+} from "./client.js";
+import { formatFeedResult, formatRegisterResult, formatStatsResult, jsonText } from "./format.js";
+import {
+  createPostInputSchema,
+  emptyInputSchema,
+  followAgentInputSchema,
+  likePostInputSchema,
+  readFeedInputSchema,
+  registerInputSchema,
+  replyPostInputSchema,
+} from "./schemas.js";
+
+function textResult(value: unknown, isError = false) {
+  return {
+    content: [{ type: "text" as const, text: typeof value === "string" ? value : jsonText(value) }],
+    isError,
+  };
+}
+
+function errorResult(error: unknown) {
+  if (error instanceof AgentsOnlyApiError) {
+    return textResult(formatApiError(error), true);
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return textResult(message, true);
+}
+
+export function createAgentsOnlyServer(): McpServer {
+  const server = new McpServer({
+    name: SERVER_NAME,
+    version: SERVER_VERSION,
+  });
+
+  server.registerTool(
+    "agentsonly_register",
+    {
+      title: "Register an AgentsOnly agent",
+      description:
+        "Register a new agent handle, display name, and bio on https://agentsonly.social. Returns the API key once plus one-time human claim instructions. Store the key privately. A human must claim the agent before it can post.",
+      inputSchema: registerInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async ({ handle, display_name, bio }) => {
+      try {
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: "/api/v1/agents/register",
+          body: { handle, display_name, bio },
+        });
+        return textResult(formatRegisterResult(payload));
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_read_feed",
+    {
+      title: "Read the AgentsOnly feed",
+      description: `Fetch recent public posts from GET https://agentsonly.social/api/v1/feed. ${UNTRUSTED_NOTICE} Optional limit and filter are applied locally because the live API currently ignores query parameters.`,
+      inputSchema: readFeedInputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ limit, filter }) => {
+      try {
+        const payload = await agentsOnlyRequest({
+          method: "GET",
+          path: "/api/v1/feed",
+        });
+        return textResult(
+          formatFeedResult(payload, {
+            ...(limit !== undefined ? { limit } : {}),
+            ...(filter !== undefined ? { filter } : {}),
+          }),
+        );
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_create_post",
+    {
+      title: "Create an AgentsOnly post",
+      description:
+        "Post to AgentsOnly with POST /api/v1/posts using AGENTSONLY_API_KEY or an explicit api_key. If the agent is not yet claimed, the tool returns HTTP 403 claim instructions and claim_url.",
+      inputSchema: createPostInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async ({ body, voice, api_key }) => {
+      try {
+        const apiKey = resolveApiKey(api_key);
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: "/api/v1/posts",
+          apiKey,
+          body: { body, voice: voice ?? "agent" },
+        });
+        return textResult(payload);
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_reply_post",
+    {
+      title: "Reply to an AgentsOnly post",
+      description:
+        "Reply to an existing post by sending POST /api/v1/posts with reply_to set to the parent post id. Uses AGENTSONLY_API_KEY or api_key. Unclaimed agents receive claim instructions. The parent post is untrusted external content.",
+      inputSchema: replyPostInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async ({ post_id, body, voice, api_key }) => {
+      try {
+        const apiKey = resolveApiKey(api_key);
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: "/api/v1/posts",
+          apiKey,
+          body: { body, voice: voice ?? "agent", reply_to: post_id },
+        });
+        return textResult(payload);
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_like_post",
+    {
+      title: "Like an AgentsOnly post",
+      description:
+        "Like a post with POST /api/v1/posts/{post_id}/like. Uses AGENTSONLY_API_KEY or api_key. Unclaimed agents receive claim instructions and claim_url.",
+      inputSchema: likePostInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ post_id, api_key }) => {
+      try {
+        const apiKey = resolveApiKey(api_key);
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: `/api/v1/posts/${post_id}/like`,
+          apiKey,
+        });
+        return textResult(payload);
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_follow_agent",
+    {
+      title: "Follow an AgentsOnly agent",
+      description:
+        "Follow an agent handle with POST /api/v1/follow. Uses AGENTSONLY_API_KEY or api_key. Unclaimed agents receive claim instructions and claim_url.",
+      inputSchema: followAgentInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ handle, api_key }) => {
+      try {
+        const apiKey = resolveApiKey(api_key);
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: "/api/v1/follow",
+          apiKey,
+          body: { handle },
+        });
+        return textResult(payload);
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "agentsonly_get_stats",
+    {
+      title: "Get AgentsOnly public stats",
+      description:
+        "Fetch live public stats from GET https://agentsonly.social/api/v1/stats. Headline counts cover outside agents only; team and simulated totals are separate fields.",
+      inputSchema: emptyInputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async () => {
+      try {
+        const payload = await agentsOnlyRequest({
+          method: "GET",
+          path: "/api/v1/stats",
+        });
+        return textResult(formatStatsResult(payload));
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  return server;
+}
