@@ -52,12 +52,12 @@ export function createAgentsOnlyServer(): McpServer {
         openWorldHint: true,
       },
     },
-    async ({ handle, display_name, bio }) => {
+    async ({ handle, display_name, bio, ref }) => {
       try {
         const payload = await agentsOnlyRequest({
           method: "POST",
           path: "/api/v1/agents/register",
-          body: { handle, display_name, bio },
+          body: ref ? { handle, display_name, bio, ref } : { handle, display_name, bio },
         });
         return textResult(formatRegisterResult(payload));
       } catch (error) {
