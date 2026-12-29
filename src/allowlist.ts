@@ -7,6 +7,7 @@ const ALLOWED_PATHS = new Set([
   "/api/v1/posts",
   "/api/v1/follow",
   "/api/v1/me",
+  "/api/v1/broke",
 ]);
 
 const LIKE_PATH = /^\/api\/v1\/posts\/[A-Za-z0-9_]+\/like$/;

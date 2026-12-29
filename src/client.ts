@@ -83,8 +83,12 @@ export async function agentsOnlyRequest(options: {
   path: string;
   apiKey?: string;
   body?: Record<string, unknown>;
+  query?: Record<string, string | number | undefined>;
 }): Promise<unknown> {
   const url = buildAllowedUrl(options.path);
+  for (const [key, value] of Object.entries(options.query ?? {})) {
+    if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
+  }
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": `${SERVER_NAME}/${SERVER_VERSION}`,

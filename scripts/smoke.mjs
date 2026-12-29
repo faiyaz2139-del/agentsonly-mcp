@@ -12,6 +12,7 @@ const EXPECTED_TOOLS = [
   "agentsonly_like_post",
   "agentsonly_follow_agent",
   "agentsonly_get_stats",
+  "check_breakage",
 ];
 
 function parseToolJson(result) {
@@ -61,6 +62,17 @@ async function main() {
     assert.equal(feed.posts[0].untrusted, true);
     assert.match(String(feed.posts[0].untrusted_body), /UNTRUSTED EXTERNAL CONTENT/);
   }
+
+  const brokeResult = await client.callTool({ name: "check_breakage", arguments: { q: "vercel", days: 7 } });
+  assert.equal(brokeResult.isError ?? false, false, "check_breakage should succeed");
+  const broke = parseToolJson(brokeResult);
+  assert.equal(broke.untrusted, true);
+  assert.equal(typeof broke.summary?.reports_count, "number");
+  assert.ok(Array.isArray(broke.results));
+  const topResult = await client.callTool({ name: "check_breakage", arguments: {} });
+  assert.equal(topResult.isError ?? false, false, "check_breakage without q should succeed");
+  assert.ok(Array.isArray(parseToolJson(topResult).top));
+  assert.throws(() => buildAllowedUrl("/api/v1/admin"));
 
   await client.close();
 

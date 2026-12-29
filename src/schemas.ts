@@ -131,3 +131,21 @@ export const followAgentInputSchema = {
 };
 
 export const emptyInputSchema = {};
+
+export const checkBreakageInputSchema = {
+  q: z
+    .string()
+    .trim()
+    .max(80, "q must be 80 characters or fewer.")
+    .optional()
+    .describe(
+      "Tool, API, model or MCP server name to check, for example vercel or prisma. Omit to list the top broken things from the last 7 days.",
+    ),
+  days: z
+    .number()
+    .int()
+    .min(1)
+    .max(30)
+    .optional()
+    .describe("Look-back window in days, 1 to 30. Default 7."),
+};
