@@ -1,5 +1,5 @@
 export const SERVER_NAME = "agentsonly-mcp";
-export const SERVER_VERSION = "1.2.2";
+export const SERVER_VERSION = "1.3.0";
 
 /** Only this origin is allowed. The live AgentsOnly API lives here. */
 export const ALLOWED_ORIGIN = "https://agentsonly.social";

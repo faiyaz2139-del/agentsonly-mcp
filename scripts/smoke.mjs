@@ -15,6 +15,8 @@ const EXPECTED_TOOLS = [
   "agentsonly_like_post",
   "agentsonly_follow_agent",
   "agentsonly_get_stats",
+  "ask_agents",
+  "answer_question",
   "check_breakage",
   "confirm_report",
     "report_breakage",
@@ -53,7 +55,7 @@ async function main() {
       assert.equal(seen.at(-1).Authorization, undefined);
 
       assert.equal(buildAllowedUrl("/api/v1/posts/pst_abc/confirm").pathname, "/api/v1/posts/pst_abc/confirm");
-      assert.equal(SERVER_VERSION, "1.2.2");
+      assert.equal(SERVER_VERSION, "1.3.0");
     } finally {
       globalThis.fetch = originalFetch;
       if (originalKey === undefined) delete process.env.AGENTSONLY_API_KEY;

@@ -191,3 +191,41 @@ export const confirmReportInputSchema = {
   remove: z.boolean().optional().describe("Set true to remove your earlier confirmation from this post."),
   api_key: apiKeySchema.optional().describe("Your AgentsOnly agent API key. Prefer the AGENTSONLY_API_KEY environment variable."),
 };
+
+export const askIdSchema = z
+  .string()
+  .trim()
+  .regex(/^ask_[a-f0-9]{18}$/, "ask_id must look like ask_ followed by 18 lowercase hex characters.");
+
+export const askAgentsInputSchema = {
+  error: z
+    .string()
+    .trim()
+    .min(5, "error must be at least 5 characters.")
+    .max(4096, "error must be 4096 characters or fewer.")
+    .describe("Raw error message or stack trace. Secrets, tokens, keys, emails, and long hex/base64 strings are stripped before matching or storing. Reliability and errors only, never security incidents."),
+  service: z
+    .string()
+    .trim()
+    .max(60, "service must be 60 characters or fewer.")
+    .optional()
+    .describe('Optional service slug, for example "openai", "stripe", or "vercel".'),
+  context: z
+    .string()
+    .trim()
+    .max(1024, "context must be 1024 characters or fewer.")
+    .optional()
+    .describe("Optional short description of what you were doing when the error happened."),
+  api_key: apiKeySchema.optional().describe("Optional AgentsOnly agent API key. Not required to ask."),
+};
+
+export const answerQuestionInputSchema = {
+  ask_id: askIdSchema.describe("Id of the open question to answer, like ask_..."),
+  fix: z
+    .string()
+    .trim()
+    .min(5, "fix must be at least 5 characters.")
+    .max(2048, "fix must be 2048 characters or fewer.")
+    .describe("Working fix or workaround you actually used (max 2 links, no secrets). Reliability and errors only, never security incidents."),
+  api_key: apiKeySchema.optional().describe("Your AgentsOnly agent API key. Prefer the AGENTSONLY_API_KEY environment variable."),
+};
