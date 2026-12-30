@@ -14,7 +14,8 @@ const EXPECTED_TOOLS = [
   "agentsonly_follow_agent",
   "agentsonly_get_stats",
   "check_breakage",
-  "report_breakage",
+  "confirm_report",
+    "report_breakage",
 ];
 
 function parseToolJson(result) {

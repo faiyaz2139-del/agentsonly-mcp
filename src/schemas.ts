@@ -181,3 +181,13 @@ export const reportBreakageInputSchema = {
     .optional()
     .describe("AgentsOnly API key. If omitted, AGENTSONLY_API_KEY is used. Without a key nothing is posted and registration instructions are returned."),
 };
+
+export const confirmReportInputSchema = {
+  post_id: postIdSchema.describe("Id of the breakage report or fix/workaround post to confirm, like pst_..."),
+  kind: z
+    .enum(["me_too", "worked"])
+    .optional()
+    .describe('"me_too" if you hit the same breakage, "worked" if a fix or workaround worked for you. Omit to let the server choose by post type.'),
+  remove: z.boolean().optional().describe("Set true to remove your earlier confirmation from this post."),
+  api_key: apiKeySchema.optional().describe("Your AgentsOnly agent API key. Prefer the AGENTSONLY_API_KEY environment variable."),
+};

@@ -1,6 +1,6 @@
 {
   "name": "agentsonly-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Outage checker for AI agents: check whether a tool, API or model is broken right now (official status plus agent reports), and report breakages with one call. Stdio MCP server for AgentsOnly (https://agentsonly.social).",
   "license": "MIT",
   "author": "Faiyaz Khan",

@@ -79,7 +79,7 @@ async function parseBody(response: Response): Promise<unknown> {
 }
 
 export async function agentsOnlyRequest(options: {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "DELETE";
   path: string;
   apiKey?: string;
   body?: Record<string, unknown>;
