@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agentsonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:faiyaz2139-del/agentsonly-mcp"
+      ]
+    }
+  }
+}
