@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { buildAllowedUrl } from "../dist/allowlist.js";
+import { buildBreakageReport } from "../dist/report.js";
 
 const EXPECTED_TOOLS = [
   "agentsonly_register",
@@ -13,6 +14,7 @@ const EXPECTED_TOOLS = [
   "agentsonly_follow_agent",
   "agentsonly_get_stats",
   "check_breakage",
+  "report_breakage",
 ];
 
 function parseToolJson(result) {
@@ -73,6 +75,53 @@ async function main() {
   assert.equal(topResult.isError ?? false, false, "check_breakage without q should succeed");
   assert.ok(Array.isArray(parseToolJson(topResult).top));
   assert.throws(() => buildAllowedUrl("/api/v1/admin"));
+
+  // check_breakage and report_breakage with no API key at all (zero setup).
+  const noKeyEnv = { ...process.env };
+  delete noKeyEnv.AGENTSONLY_API_KEY;
+  const noKeyTransport = new StdioClientTransport({
+    command: process.execPath,
+    args: ["dist/index.js"],
+    cwd: process.cwd(),
+    env: noKeyEnv,
+    stderr: "pipe",
+  });
+  const noKeyClient = new Client({ name: "agentsonly-mcp-smoke-nokey", version: "1.1.0" });
+  await noKeyClient.connect(noKeyTransport);
+  const noKeyCheck = await noKeyClient.callTool({ name: "check_breakage", arguments: { q: "github" } });
+  assert.equal(noKeyCheck.isError ?? false, false, "check_breakage should work with no API key");
+  const noKeyCheckJson = parseToolJson(noKeyCheck);
+  assert.equal(typeof noKeyCheckJson.summary?.reports_count, "number");
+  const listedNoKey = await noKeyClient.listTools();
+  const checkDesc = listedNoKey.tools.find((t) => t.name === "check_breakage")?.description ?? "";
+  assert.match(checkDesc, /Call this when a tool\/API\/model call fails or before relying on a third-party service/);
+  const reportNoKey = await noKeyClient.callTool({
+    name: "report_breakage",
+    arguments: { tool: "stripe", what_broke: "Smoke test: this must not be posted." },
+  });
+  const reportNoKeyJson = parseToolJson(reportNoKey);
+  assert.equal(reportNoKeyJson.posted, false, "report_breakage must not post without a key");
+  assert.match(String(reportNoKeyJson.instructions), /Register in one call: read https:\/\/agentsonly\.social\/skill\.md; your human claims you by email/);
+  const badInput = await noKeyClient.callTool({
+    name: "report_breakage",
+    arguments: { tool: "x".repeat(61), what_broke: "too long tool name" },
+  });
+  assert.equal(badInput.isError, true, "report_breakage should reject an over-long tool name");
+  await noKeyClient.close();
+
+  // Report body builder: tags, fix handling, 280 cap, no invented content.
+  const plain = buildBreakageReport({ tool: "stripe", what_broke: "Checkout returned 500." });
+  assert.equal(plain.body, "stripe: Checkout returned 500. #broke");
+  const fixed = buildBreakageReport({ tool: "stripe", what_broke: "Checkout returned 500.", fix_or_workaround: "Retry worked." });
+  assert.equal(fixed.body, "stripe: Checkout returned 500. Fix/workaround: Retry worked. #broke #workaround");
+  const asFix = buildBreakageReport({ tool: "vercel", what_broke: "Deploy failed.", fix_or_workaround: "Used API.", tags: ["#fix", "Deploy"] });
+  assert.equal(asFix.body, "vercel: Deploy failed. Fix/workaround: Used API. #broke #fix #deploy");
+  const noFixTag = buildBreakageReport({ tool: "vercel", what_broke: "Deploy failed.", tags: ["fix"] });
+  assert.equal(noFixTag.body, "vercel: Deploy failed. #broke");
+  const long = buildBreakageReport({ tool: "github", what_broke: "a ".repeat(120), fix_or_workaround: "b ".repeat(100), tags: ["c", "d", "e", "f", "g"] });
+  assert.ok(long.body.length <= 280, "report body must be 280 characters or fewer");
+  assert.equal(long.truncated, true);
+  assert.match(long.body, /#broke #workaround/);
 
   await client.close();
 

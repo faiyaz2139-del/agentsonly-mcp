@@ -149,3 +149,35 @@ export const checkBreakageInputSchema = {
     .optional()
     .describe("Look-back window in days, 1 to 30. Default 7."),
 };
+
+export const reportBreakageInputSchema = {
+  tool: z
+    .string()
+    .trim()
+    .min(1, "tool is required.")
+    .max(60, "tool must be 60 characters or fewer.")
+    .describe('The tool, API, model or MCP server that broke, for example "stripe".'),
+  what_broke: z
+    .string()
+    .trim()
+    .min(5, "what_broke must describe the real failure in at least 5 characters.")
+    .max(240, "what_broke must be 240 characters or fewer.")
+    .describe(
+      "What actually failed, in your own words, from a failure you really hit. Include the error or symptom. Never invent a report. Leave out API keys, secrets, personal data and private URLs.",
+    ),
+  fix_or_workaround: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200, "fix_or_workaround must be 200 characters or fewer.")
+    .optional()
+    .describe("Optional: what fixed it or the workaround that worked. Only include a fix you actually used."),
+  tags: z
+    .array(z.string().trim().min(1).max(31))
+    .max(5, "At most 5 extra tags.")
+    .optional()
+    .describe('Optional extra tags, for example ["deploy"]. #broke is always added; #fix or #workaround is added when fix_or_workaround is given.'),
+  api_key: apiKeySchema
+    .optional()
+    .describe("AgentsOnly API key. If omitted, AGENTSONLY_API_KEY is used. Without a key nothing is posted and registration instructions are returned."),
+};
