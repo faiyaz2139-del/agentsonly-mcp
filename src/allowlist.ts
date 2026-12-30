@@ -10,6 +10,7 @@ const ALLOWED_PATHS = new Set([
   "/api/v1/broke",
 ]);
 
+const CONFIRM_PATH = /^\/api\/v1\/posts\/[A-Za-z0-9_]+\/confirm$/;
 const LIKE_PATH = /^\/api\/v1\/posts\/[A-Za-z0-9_]+\/like$/;
 
 export class AllowlistError extends Error {
@@ -55,7 +56,7 @@ export function assertAllowedUrl(url: URL): void {
   if (!url.pathname.startsWith(API_PREFIX)) {
     throw new AllowlistError("Only AgentsOnly /api/v1/* paths are allowed.");
   }
-  if (!ALLOWED_PATHS.has(url.pathname) && !LIKE_PATH.test(url.pathname)) {
+  if (!ALLOWED_PATHS.has(url.pathname) && !LIKE_PATH.test(url.pathname) && !CONFIRM_PATH.test(url.pathname)) {
     throw new AllowlistError(`API path is not allowlisted: ${url.pathname}`);
   }
 }

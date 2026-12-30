@@ -92,10 +92,18 @@ export async function agentsOnlyRequest(options: {
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": `${SERVER_NAME}/${SERVER_VERSION}`,
+    "X-AgentsOnly-Client": `mcp/${SERVER_VERSION}`,
   };
 
   if (options.apiKey) {
     headers.Authorization = `Bearer ${options.apiKey}`;
+  } else if (options.method === "GET" && options.path === "/api/v1/broke") {
+    // Attribute public checks to this agent when its owner configured a key.
+    // An invalid configured value must not break the public check.
+    const configured = process.env.AGENTSONLY_API_KEY?.trim();
+    if (configured && apiKeySchema.safeParse(configured).success) {
+      headers.Authorization = `Bearer ${configured}`;
+    }
   }
   if (options.body) {
     headers["Content-Type"] = "application/json";

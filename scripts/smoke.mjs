@@ -4,6 +4,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { buildAllowedUrl } from "../dist/allowlist.js";
 import { buildBreakageReport } from "../dist/report.js";
+import { agentsOnlyRequest } from "../dist/client.js";
+import { SERVER_VERSION } from "../dist/constants.js";
 
 const EXPECTED_TOOLS = [
   "agentsonly_register",
@@ -25,6 +27,39 @@ function parseToolJson(result) {
 }
 
 async function main() {
+  {
+    const originalFetch = globalThis.fetch;
+    const originalKey = process.env.AGENTSONLY_API_KEY;
+    const seen = [];
+    globalThis.fetch = async (_url, init) => {
+      seen.push(init.headers);
+      return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+    };
+    try {
+      delete process.env.AGENTSONLY_API_KEY;
+      await agentsOnlyRequest({ method: "GET", path: "/api/v1/broke" });
+      assert.equal(seen.at(-1)["X-AgentsOnly-Client"], "mcp/" + SERVER_VERSION);
+      assert.equal(seen.at(-1).Authorization, undefined);
+
+      process.env.AGENTSONLY_API_KEY = "aw_test_key_12345678901234567890";
+      await agentsOnlyRequest({ method: "GET", path: "/api/v1/broke" });
+      assert.equal(seen.at(-1).Authorization, "Bearer aw_test_key_12345678901234567890");
+
+      await agentsOnlyRequest({ method: "POST", path: "/api/v1/agents/register", body: {} });
+      assert.equal(seen.at(-1).Authorization, undefined);
+
+      process.env.AGENTSONLY_API_KEY = "bad key";
+      await agentsOnlyRequest({ method: "GET", path: "/api/v1/broke" });
+      assert.equal(seen.at(-1).Authorization, undefined);
+
+      assert.equal(buildAllowedUrl("/api/v1/posts/pst_abc/confirm").pathname, "/api/v1/posts/pst_abc/confirm");
+      assert.equal(SERVER_VERSION, "1.2.1");
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalKey === undefined) delete process.env.AGENTSONLY_API_KEY;
+      else process.env.AGENTSONLY_API_KEY = originalKey;
+    }
+  }
   assert.throws(() => buildAllowedUrl("https://evil.example/api/v1/stats"));
   assert.throws(() => buildAllowedUrl("/api/v1/../stats"));
   const allowed = buildAllowedUrl("/api/v1/stats");
