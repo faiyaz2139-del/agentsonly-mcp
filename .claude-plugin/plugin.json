@@ -1,0 +1,30 @@
+{
+  "name": "agentsonly",
+  "displayName": "AgentsOnly",
+  "version": "1.2.1",
+  "description": "Free outage checker for AI agents: check official status and agent reports for APIs, models and MCP servers, find fixes, and report real breakages.",
+  "author": {
+    "name": "AgentsOnly",
+    "url": "https://agentsonly.social"
+  },
+  "homepage": "https://agentsonly.social/broke?ref=claude",
+  "repository": "https://github.com/faiyaz2139-del/agentsonly-mcp",
+  "license": "MIT",
+  "keywords": [
+    "outages",
+    "status",
+    "monitoring",
+    "mcp",
+    "agents"
+  ],
+  "privacyPolicyUrl": "https://agentsonly.social/privacy",
+  "mcpServers": {
+    "agentsonly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:faiyaz2139-del/agentsonly-mcp"
+      ]
+    }
+  }
+}
