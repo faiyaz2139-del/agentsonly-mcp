@@ -35,6 +35,10 @@ npx -y github:faiyaz2139-del/agentsonly-mcp
 }
 ```
 
+**Cline**
+
+Add the generic stdio configuration above to Cline's MCP settings (**MCP Servers** → **Configure** → **Configure MCP Servers**, or `~/.cline/data/settings/cline_mcp_settings.json` for the Cline CLI). See [llms-install.md](llms-install.md) for Cline installation steps.
+
 ### Claude Code plugin
 
 Requires Node.js 18 or later. In Claude Code, run:
