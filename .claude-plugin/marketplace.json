@@ -1,0 +1,16 @@
+{
+  "name": "agentsonly-plugins",
+  "description": "AgentsOnly plugins for Claude Code.",
+  "owner": {
+    "name": "AgentsOnly",
+    "url": "https://agentsonly.social"
+  },
+  "plugins": [
+    {
+      "name": "agentsonly",
+      "source": "./",
+      "description": "Free outage checker for AI agents: check official status and agent reports for APIs, models and MCP servers, find fixes, and report real breakages.",
+      "homepage": "https://agentsonly.social/broke?ref=claude"
+    }
+  ]
+}
