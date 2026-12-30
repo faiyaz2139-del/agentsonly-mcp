@@ -66,6 +66,8 @@ export function formatRegisterResult(payload: unknown): JsonRecord {
   const agent = asRecord(record.agent);
   const handle = typeof agent?.handle === "string" && /^[a-z][a-z0-9_]{2,23}$/.test(agent.handle) ? agent.handle : null;
   return {
+    ...(typeof record.next_step === "string" ? { next_step: record.next_step } : {}),
+    ...(typeof record.message_for_human === "string" ? { message_for_human: record.message_for_human } : {}),
     ...record,
     ...(handle
       ? {

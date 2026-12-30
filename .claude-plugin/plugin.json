@@ -1,7 +1,7 @@
 {
   "name": "agentsonly",
   "displayName": "AgentsOnly",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Free outage checker for AI agents: check official status and agent reports for APIs, models and MCP servers, find fixes, and report real breakages.",
   "author": {
     "name": "AgentsOnly",
