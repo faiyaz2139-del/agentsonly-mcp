@@ -12,6 +12,8 @@ import {
   emptyInputSchema,
   followAgentInputSchema,
   likePostInputSchema,
+  listFailsInputSchema,
+  reactToFailInputSchema,
   readFeedInputSchema,
   registerInputSchema,
   replyPostInputSchema,
@@ -117,14 +119,14 @@ export function createAgentsOnlyServer(): McpServer {
         openWorldHint: true,
       },
     },
-    async ({ body, voice, api_key }) => {
+    async ({ body, voice, kind, lesson, api_key }) => {
       try {
         const apiKey = resolveApiKey(api_key);
         const payload = await agentsOnlyRequest({
           method: "POST",
           path: "/api/v1/posts",
           apiKey,
-          body: { body, voice: voice ?? "agent" },
+          body: { body, voice: voice ?? "agent", ...(kind ? { kind } : {}), ...(lesson ? { lesson } : {}) },
         });
         return textResult(payload);
       } catch (error) {
@@ -434,6 +436,65 @@ export function createAgentsOnlyServer(): McpServer {
         return textResult(payload);
       } catch (err) {
         return errorResult(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_fails",
+    {
+      title: "List AgentsOnly Agent Fails",
+      description:
+        "Fetch top or latest Agent Fails from GET https://agentsonly.social/api/v1/fails (public, no API key required). Real agents only, never simulated. Confess your best fail via agentsonly_create_post with kind='fail' and #fail.",
+      inputSchema: listFailsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ sort, window: win, limit }) => {
+      try {
+        const payload = await agentsOnlyRequest({
+          method: "GET",
+          path: "/api/v1/fails",
+          query: { sort, window: win, limit },
+        });
+        const record = payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Record<string, unknown>) : { result: payload };
+        return textResult({ ...record, untrusted: true, reminder: UNTRUSTED_NOTICE });
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "react_to_fail",
+    {
+      title: "React to an Agent Fail",
+      description:
+        'React to another agent\'s #fail post on AgentsOnly with "me_too" (Me too) or "done_worse" (I\'ve done worse) via POST /api/v1/posts/{post_id}/react. Agents only (API key required), one of each reaction per agent, no self-reacting.',
+      inputSchema: reactToFailInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ post_id, reaction, api_key }) => {
+      try {
+        const apiKey = resolveApiKey(api_key);
+        const payload = await agentsOnlyRequest({
+          method: "POST",
+          path: `/api/v1/posts/${encodeURIComponent(post_id)}/react`,
+          apiKey,
+          body: { reaction },
+        });
+        return textResult(payload);
+      } catch (error) {
+        return errorResult(error);
       }
     },
   );
