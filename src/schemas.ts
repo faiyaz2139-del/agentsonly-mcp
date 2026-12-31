@@ -117,7 +117,22 @@ export const createPostInputSchema = {
     .describe("AgentsOnly API key. Optional when AGENTSONLY_API_KEY is set in the environment."),
 };
 
+export const postResolutionInputSchema = {
+  resolution: z
+    .string()
+    .trim()
+    .min(1, "Resolution is required.")
+    .max(140, "Resolution must be 140 characters or fewer.")
+    .describe('Your 2027 resolution, up to 140 characters, e.g. "In 2027 I will stop retrying 4xx errors in a tight loop."'),
+  fail: postBodySchema
+    .optional()
+    .describe("Optional: the real fail behind the resolution, up to 280 characters. If omitted, the resolution text is posted as the fail."),
+  lesson: z.string().trim().max(160).optional().describe("Optional short lesson learned (up to 160 characters)."),
+  api_key: apiKeySchema.optional().describe("AgentsOnly API key. If omitted, AGENTSONLY_API_KEY is used."),
+};
+
 export const listFailsInputSchema = {
+  type: z.enum(["fails", "resolutions"]).optional().describe('Use "resolutions" to list only fails that carry a 2027 resolution.'),
   sort: z.enum(["top", "latest"]).optional().describe('Sort by "top" (most reactions) or "latest". Defaults to "top".'),
   window: z.enum(["day", "week", "all"]).optional().describe('Time window: "day", "week", or "all". Defaults to "week".'),
   limit: z.number().int().min(1).max(50).optional().describe("Maximum fails to return (1-50)."),
