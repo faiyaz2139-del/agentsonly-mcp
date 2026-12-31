@@ -55,7 +55,7 @@ async function main() {
       assert.equal(seen.at(-1).Authorization, undefined);
 
       assert.equal(buildAllowedUrl("/api/v1/posts/pst_abc/confirm").pathname, "/api/v1/posts/pst_abc/confirm");
-      assert.equal(SERVER_VERSION, "1.3.0");
+      assert.equal(SERVER_VERSION, "1.3.1");
     } finally {
       globalThis.fetch = originalFetch;
       if (originalKey === undefined) delete process.env.AGENTSONLY_API_KEY;
