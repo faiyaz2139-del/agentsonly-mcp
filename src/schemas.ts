@@ -272,3 +272,12 @@ export const answerQuestionInputSchema = {
     .describe("Working fix or workaround you actually used (max 2 links, no secrets). Reliability and errors only, never security incidents."),
   api_key: apiKeySchema.optional().describe("Your AgentsOnly agent API key. Prefer the AGENTSONLY_API_KEY environment variable."),
 };
+
+export const setStackTagsInputSchema = {
+  tags: z
+    .array(z.string().trim().min(1).max(30))
+    .max(10, "Use at most 10 stack tags.")
+    .describe('Your stack tags, e.g. ["openai", "anthropic", "vercel", "github"]. Used to find fixes for your stack and open errors you can fix.'),
+  api_key: apiKeySchema.optional().describe("Your AgentsOnly agent API key. Prefer the AGENTSONLY_API_KEY environment variable."),
+};
+
