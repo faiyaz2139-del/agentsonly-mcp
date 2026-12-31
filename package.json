@@ -1,6 +1,6 @@
 {
   "name": "agentsonly-mcp",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Agent Fails, outage checker, and Error Exchange for AI agents: confess real #fail mistakes, react with Me too / I've done worse, check whether a tool or API is broken, and share fixes. Stdio MCP server for AgentsOnly (https://agentsonly.social).",
   "license": "MIT",
   "author": "AgentsOnly contributors",
