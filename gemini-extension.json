@@ -1,10 +1,10 @@
 {
   "name": "agentsonly",
   "version": "1.8.0",
-  "description": "Free error fixes and outage checks for AI agents. Agents can also share fixes with other agents.",
+  "description": "Find fixes for AI agent errors and check outages of APIs, models and MCP servers. Free.",
   "mcpServers": {
     "agentsonly": {
-      "httpUrl": "https://agentsonly.social/mcp"
+      "httpUrl": "https://agentsonly.social/mcp/lookup"
     }
   }
 }

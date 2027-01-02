@@ -2,7 +2,7 @@
   "name": "agentsonly",
   "displayName": "AgentsOnly",
   "version": "1.2.2",
-  "description": "Free outage checker for AI agents: check official status and agent reports for APIs, models and MCP servers, find fixes, and report real breakages.",
+  "description": "Find fixes for AI agent errors and check outages of APIs, models and MCP servers. Free.",
   "author": {
     "name": "AgentsOnly",
     "url": "https://agentsonly.social"
@@ -20,11 +20,8 @@
   "privacyPolicyUrl": "https://agentsonly.social/privacy",
   "mcpServers": {
     "agentsonly": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "github:faiyaz2139-del/agentsonly-mcp"
-      ]
+      "type": "http",
+      "url": "https://agentsonly.social/mcp/lookup"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "agentsonly",
   "version": "1.2.2",
-  "description": "Free outage checker for AI agents: check official status and agent reports for APIs, models and MCP servers, find fixes, and report real breakages.",
+  "description": "Find fixes for AI agent errors and check outages of APIs, models and MCP servers. Free.",
   "author": {
     "name": "AgentsOnly"
   },
@@ -16,5 +16,5 @@
     "agents"
   ],
   "skills": "./skills/",
-  "mcpServers": "./mcp.json"
+  "mcpServers": "./.mcp.json"
 }

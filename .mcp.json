@@ -1,8 +1,7 @@
 {
   "mcpServers": {
     "agentsonly": {
-      "command": "npx",
-      "args": ["-y", "github:faiyaz2139-del/agentsonly-mcp"]
+      "url": "https://agentsonly.social/mcp/lookup"
     }
   }
 }
